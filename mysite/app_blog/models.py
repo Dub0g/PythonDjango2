@@ -7,17 +7,29 @@ from django.urls import reverse
 # mysite /urls.py
 
 class Category(models.Model):
-    category = models.CharField(u'Категорія',
-                                max_length=250,
-                                help_text=u'Максимум 250 символів')
-    slug = models.SlugField(u'Слаг', default = "")
+    category = models.CharField(
+        u'Категорія',
+        max_length=250,
+        help_text='Максимум 250 символів'
+    )
+    slug = models.SlugField(u'Слаг')
+
+    objects = models.Manager()
 
     class Meta:
-        verbose_name = 'Категорія для публікації'
-        verbose_name_plural = 'Категорії для публікацій'
+        verbose_name = u'Категорія для публікації'
+        verbose_name_plural = u'Категорії для публікацій'
 
     def __str__(self):
         return self.category
+
+    def get_absolute_url(self):
+        try:
+            url = reverse('articles-category-list', kwargs={'slug': self.slug})
+        except:
+            url = "/"
+        return url
+
 
 
 class Article(models.Model):
