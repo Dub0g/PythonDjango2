@@ -47,6 +47,8 @@ class ArticleList(ListView):
             context['category'] = Category.objects.get(slug=self.kwargs.get('slug'))
         except Exception:
             context['category'] = None
+        # provide list of all categories so templates can render navigation and active state
+        context['categories'] = Category.objects.all()
         return context
 
     def get_queryset(self, *args, **kwargs):

@@ -1,37 +1,54 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <title>Публікації</title>
-</head>
-<body>
-    <a href="/"><h3>На головну</h3></a>
-    Публікації <br/>
+{% extends "base.html" %}
+{% load static %}
 
+{% block content %}
+{% spaceless %}
+
+<h1>
     {% if category %}
-        {{ category }}
+        Публікації — {{ category.category }}
+    {% else %}
+        Публікації
     {% endif %}
+</h1>
+<br/>
 
-    {% for item in items %}
-        <div class="articles-row">
-            <a href="{{ item.get_absolute_url }}">
-                <h4>{{ item.title }}</h4>
-            </a>
+{# Render category nav so users can switch categories from articles page too #}
+{% if categories %}
+    <nav class="category-nav" aria-label="Категорії">
+        {% for cat in categories %}
+            {% if category and cat.slug == category.slug %}
+                <a class="category-pill active" href="{{ cat.get_absolute_url }}">{{ cat.category }}</a>
+            {% else %}
+                <a class="category-pill" href="{{ cat.get_absolute_url }}">{{ cat.category }}</a>
+            {% endif %}
+        {% endfor %}
+    </nav>
+{% endif %}
 
-            <h5>
-                {{ item.pub_date|date:"j E Y"|safe|linebreaks }}
-            </h5>
+{% for item in items %}
+    <div class="articles-row">
 
-            <p>
-                {{ item.description|safe|escape|striptags|truncatewords_html:32 }}
-            </p>
+        <div>
+            <a href="{{ item.get_absolute_url }}"><h4>{{ item.title }}</h4></a>
 
-            <div class="container-image">
-                <img class="img" src="{{ item.images.all.0.image.url }}" alt="" />
-            </div>
+            <div class="article-meta">{{ item.pub_date|date:"j E Y" }}</div>
 
-            <div class="clearfix"></div>
+            <p>{{ item.description|safe|striptags|truncatewords_html:32 }}</p>
         </div>
-    {% endfor %}
-</body>
-</html>
+
+        <div>
+            {% if item.images.all %}
+                <div class="container-image">
+                    <img class="post-thumbnail" src="{{ item.images.all.0.image.url }}" alt="{{ item.title }}"/>
+                </div>
+            {% else %}
+                <div class="post-placeholder">Додайте зображення через адмін-інтерфейс</div>
+            {% endif %}
+        </div>
+
+    </div>
+{% endfor %}
+
+{% endspaceless %}
+{% endblock %}
